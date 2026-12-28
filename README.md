@@ -32,6 +32,10 @@ This repository's `claude_desktop_config.json` is a sample. Do not replace an ex
 
 On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` three times in separate chats and successfully clicked the Claude reply box once. The screenshot and click checks completed without a Defender alert. `Type` and `Scroll` are configured but were not part of this verification. After applying the optional orange patch to the installed Windows-MCP 0.9.1 package and restarting Claude, another screenshot call succeeded and showed the orange screen-edge indicator. The cursor glow still appeared blue in that capture, so the cursor tint is not confirmed. This result does not guarantee that every Windows-MCP version or security product will behave the same way.
 
+Current Claude settings on this PC: Permission mode is Auto, the `windows-mcp` connector is on, tool access is set to **Tools already loaded**, and both the read-only and write/delete tool groups are set to **Always allow**. The local Windows-MCP config has `consent_countdown_seconds = 0`; the patch waits for the normal 10-second idle period before taking control without the Allow/Deny dialog.
+
+Test results for this change: a direct MCP Click succeeded without an Allow dialog, and `ControlStatus` returned `state: ready` after release. A Click requested through Claude returned `CONTROL_PREEMPTED` with zero input steps because the overlay did not acknowledge the state change. So the direct no-dialog handoff passed, but the Claude app click path still needs the overlay failure fixed.
+
 **Orange indicator note:** Windows-MCP's default indicator is blue while AI control is active and amber while control is pending. The orange overlay patch below changes the active indicator to orange. The installed Windows-MCP 0.9.1 package was patched and checked after a Claude restart.
 
 ![Illustrative mockup of the orange control indicator](images/orange-control-mockup.svg)
@@ -40,7 +44,7 @@ On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` t
 
 Windows-MCP 0.9.1 uses a blue indicator and a larger notice by default. This repo includes a patch that makes the indicator orange, reduces the cursor graphic to 48 pixels, shows only `AI is controlling — press Esc or Backspace to cancel`, and lets Esc or Backspace return control to you.
 
-The patch changes the local Windows-MCP overlay, takeover-key behavior, and silent idle handoff. With silent handoff enabled, Windows-MCP waits for its normal 10-second idle timeout before taking control, so physical input keeps control with you. It does not re-enable SkyDive or change Windows Security settings. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). **Do not apply this patch directly to Windows-MCP 4.x.** Port it to the exact newer version and test it before using it.
+The patch changes the local Windows-MCP overlay, takeover-key behavior, and silent idle handoff. With silent handoff enabled, Windows-MCP waits for its normal 10-second idle timeout before taking control, so physical input keeps control with you. It does not re-enable SkyDive or change Windows Security settings. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). The patch was checked with `git apply --check` against that upstream tag. **Do not apply this patch directly to Windows-MCP 4.x.** Port it to the exact newer version and test it before using it.
 
 From a local Windows-MCP source checkout at that version, apply it with:
 
@@ -60,7 +64,7 @@ With the patch applied, set the consent countdown to zero in `%USERPROFILE%\.win
 consent_countdown_seconds = 0
 ```
 
-Restart Claude Desktop for the setting to take effect. Windows-MCP then waits for 10 seconds of desktop inactivity and takes control without showing the Allow/Deny dialog. Physical input, Escape, or Backspace returns control. Claude may still block actions through its own Auto-mode safety checks. A direct click test against the patched server succeeded without an Allow dialog; `ControlStatus` reported `state: ready` after release. A later click through Claude failed before executing any input with `CONTROL_PREEMPTED` because the overlay did not acknowledge its state change, so the Claude app path still needs that overlay issue resolved.
+Restart Claude Desktop for the setting to take effect. Windows-MCP waits for its normal 10-second idle period before taking control, without showing the Allow/Deny dialog. Physical input, Escape, or Backspace returns control. Claude may still block actions through its own Auto-mode safety checks. See the test results above for the direct-server and Claude-app checks.
 
 ## About SkyDive and Windows Security
 
