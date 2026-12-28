@@ -207,3 +207,25 @@ index 373725d..dccc147 100644
  def _notice_glow_bitmap(
      width: int, height: int, color: tuple[int, int, int], pad: int = _NOTICE_GLOW_PAD
  ) -> bytes:
+
+diff --git a/src/windows_mcp/tools/control_notifications.py b/src/windows_mcp/tools/control_notifications.py
+--- a/src/windows_mcp/tools/control_notifications.py
++++ b/src/windows_mcp/tools/control_notifications.py
+@@ -253,4 +253,6 @@
+         def reject_user_state() -> None:
+             status = self.controller.status()
+             if status["state"] == "user" and self.ask_consent and self.controller.would_ask():
+                 return  # Ask the person at the desk instead of refusing silently.
++            if status["state"] == "user" and self.ask_consent and self.controller.consent_countdown_seconds <= 0:
++                return  # Silent mode waits for the normal idle transition below.
+@@ -267,3 +269,10 @@
+         reject_user_state()
++        if self.ask_consent and self.controller.consent_countdown_seconds <= 0:
++            # No consent window in silent mode. Preserve physical-user priority by
++            # waiting for the controller's ordinary idle timeout before claiming it.
++            deadline = time.monotonic() + max(2.0, self.controller.idle_timeout_seconds + 2.0)
++            while self.controller.status()["state"] == "user" and time.monotonic() < deadline:
++                await asyncio.sleep(0.1)
++            reject_user_state()
+         while True:
+             try:
