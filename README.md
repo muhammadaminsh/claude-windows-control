@@ -32,13 +32,15 @@ This repository's `claude_desktop_config.json` is a sample. Do not replace an ex
 
 On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` three times in separate chats and successfully clicked the Claude reply box once. The screenshot and click checks completed without a Defender alert. `Type` and `Scroll` are configured but were not part of this verification. This result does not guarantee that every Windows-MCP version or every security product will behave the same way.
 
+**Orange indicator note:** Windows-MCP's default indicator is blue while AI control is active and amber while control is pending. The orange overlay patch below changes the active indicator to orange. The setup verified above used Windows-MCP 4.2.11 without that patch.
+
 ![Illustrative mockup of the orange control indicator](images/orange-control-mockup.svg)
 
-## Optional orange control indicator
+## Optional orange control indicator (Windows-MCP 0.9.1 only)
 
 Windows-MCP 0.9.1 uses a blue indicator and a larger notice by default. This repo includes a patch that makes the indicator orange, reduces the cursor graphic to 48 pixels, shows only `AI is controlling — press Esc or Backspace to cancel`, and lets Esc or Backspace return control to you.
 
-The patch changes only the local Windows-MCP overlay and takeover-key behavior. It does not re-enable SkyDive or change Windows Security settings. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). Applying a later Windows-MCP version may require updating the patch.
+The patch changes only the local Windows-MCP overlay and takeover-key behavior. It does not re-enable SkyDive or change Windows Security settings. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). **Do not apply this patch directly to Windows-MCP 4.x.** Port it to the exact newer version and test it before using it.
 
 From a local Windows-MCP source checkout at that version, apply it with:
 
