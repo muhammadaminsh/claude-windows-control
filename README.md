@@ -44,7 +44,7 @@ Test results for this change: a direct MCP Click succeeded without an Allow dial
 
 Windows-MCP 0.9.1 uses a blue indicator and a larger notice by default. This repo includes a patch that makes the indicator orange, reduces the cursor graphic to 48 pixels, shows only `AI is controlling — press Esc or Backspace to cancel`, and lets Esc or Backspace return control to you.
 
-The patch changes the local Windows-MCP overlay, takeover-key behavior, and silent idle handoff. With silent handoff enabled, Windows-MCP waits for its normal 10-second idle timeout before taking control, so physical input keeps control with you. It does not re-enable SkyDive or change Windows Security settings. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). The patch was checked with `git apply --check` against that upstream tag. **Do not apply this patch directly to Windows-MCP 4.x.** Port it to the exact newer version and test it before using it.
+The patch changes the local Windows-MCP overlay, takeover-key behavior, and silent idle handoff. With silent handoff enabled, Windows-MCP waits for its normal 10-second idle timeout before taking control, so physical input keeps control with you. It targets the upstream Windows-MCP `v0.9.1` release (commit `56c1a83e436abb7dd5c017d8b013c20dc8a6f3d3`). The patch was checked with `git apply --check` against that upstream tag. **Do not apply this patch directly to Windows-MCP 4.x.** Port it to the exact newer version and test it before using it.
 
 From a local Windows-MCP source checkout at that version, apply it with:
 
@@ -66,11 +66,11 @@ consent_countdown_seconds = 0
 
 Restart Claude Desktop for the setting to take effect. Windows-MCP waits for its normal 10-second idle period before taking control, without showing the Allow/Deny dialog. Physical input, Escape, or Backspace returns control. Claude may still block actions through its own Auto-mode safety checks. See the test results above for the direct-server and Claude-app checks.
 
-## About SkyDive and Windows Security
+## Separate SkyDive helper and Windows Security
 
 This is an independent community project and is not made by or officially connected to Anthropic, Claude, or Windows-MCP.
 
-The optional SkyDive PowerShell helper in this repository captures the screen and sends mouse and keyboard input. Security software may block it; on one PC, Microsoft Defender reported `HackTool:PowerShell/EmpireGetScreenshot.C` for `pc-control.ps1`. The detection name may vary by file version and security definitions.
+The Windows-MCP setup described above does not use SkyDive. This repository also contains a separate optional SkyDive PowerShell helper, `pc-control.ps1`, that captures the screen and sends mouse and keyboard input. It is independent of Windows-MCP. On one PC, Microsoft Defender reported `HackTool:PowerShell/EmpireGetScreenshot.C` for that helper; the detection name may vary by file version and security definitions.
 
 If Defender flags a file:
 
@@ -79,4 +79,4 @@ If Defender flags a file:
 3. If you believe the detection is incorrect, submit only that file through [Microsoft Security Intelligence](https://www.microsoft.com/wdsi/filesubmission). Choose the Microsoft Defender product that detected it and **Incorrectly detected as malware/malicious**. Include the detection name, where the file came from, and what it does.
 4. Wait for Microsoft's determination. If Microsoft confirms it is clean, follow Microsoft's normal Defender guidance for restoring that specific file and update security definitions. If it is not cleared, leave it quarantined.
 
-Windows-MCP is a separate server and was used for the verified setup above; it does not disable Defender or clear a SkyDive detection. Microsoft says its portal accepts false-positive submissions for analyst review and asks submitters to provide specific files and background details. See the [submission portal](https://www.microsoft.com/wdsi/filesubmission) and [Microsoft's false-positive guidance](https://support.microsoft.com/en-us/defender/troubleshoot-problems-with-detecting-and-removing-malware).
+The Defender detection described here concerns the separate `pc-control.ps1` helper, not Windows-MCP. Microsoft says its portal accepts false-positive submissions for analyst review and asks submitters to provide specific files and background details. See the [submission portal](https://www.microsoft.com/wdsi/filesubmission) and [Microsoft's false-positive guidance](https://support.microsoft.com/en-us/defender/troubleshoot-problems-with-detecting-and-removing-malware).
