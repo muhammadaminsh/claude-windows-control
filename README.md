@@ -1,4 +1,4 @@
-# Hands for Claude
+# Claude Windows Control
 
 Let Claude see and control your Windows PC with screenshots, clicks, scrolling, and typing, using your Claude account and its plan limits.
 
@@ -50,7 +50,7 @@ From a local Windows-MCP source checkout at that version, apply it with:
 
 ```powershell
 git checkout v0.9.1
-git apply C:\path\to\hands-for-claude\patches\windows-mcp-v0.9.1-orange-overlay.patch
+git apply C:\path\to\claude-windows-control\patches\windows-mcp-v0.9.1-orange-overlay.patch
 ```
 
 Then follow Windows-MCP's installation instructions to install/run that patched checkout. Check the repo's patch against the exact version before applying it to a different release.
