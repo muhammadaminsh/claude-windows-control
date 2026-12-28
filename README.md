@@ -51,6 +51,16 @@ git apply C:\path\to\hands-for-claude\patches\windows-mcp-v0.9.1-orange-overlay.
 
 Then follow Windows-MCP's installation instructions to install/run that patched checkout. Check the repo's patch against the exact version before applying it to a different release.
 
+### Skip the Windows-MCP consent dialog
+
+Windows-MCP 0.9.1 shows a separate consent dialog before starting a new desktop-control period. To disable that dialog for this local server, create `%USERPROFILE%\.windows-mcp\config.toml` with:
+
+```toml
+[control]
+consent_countdown_seconds = 0
+```
+
+Restart Claude Desktop for the setting to take effect. This removes the per-session Windows-MCP consent prompt. The orange overlay and the Escape/Backspace takeover keys remain available. Claude may still block actions through its own Auto-mode safety checks.
 ## About SkyDive and Windows Security
 
 This is an independent community project and is not made by or officially connected to Anthropic, Claude, or Windows-MCP.
