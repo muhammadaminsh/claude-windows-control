@@ -4,7 +4,7 @@ Let Claude see and control your Windows PC with screenshots, clicks, scrolling, 
 
 ## Use Windows-MCP
 
-[Windows-MCP](https://github.com/CursorTouch/Windows-MCP) is a separate local MCP server for Claude Desktop. Install it using the project's [official instructions](https://github.com/CursorTouch/Windows-MCP#-installation). The setup below was verified with Claude Desktop for Windows and Windows-MCP 4.2.11.
+[Windows-MCP](https://github.com/CursorTouch/Windows-MCP) is a separate local MCP server for Claude Desktop. Install it using the project's [official instructions](https://github.com/CursorTouch/Windows-MCP#-installation). The setup below was verified with Claude Desktop for Windows and Windows-MCP 0.9.1.
 
 ### Configure Claude Desktop
 
@@ -30,9 +30,9 @@ This repository's `claude_desktop_config.json` is a sample. Do not replace an ex
 
 ### Verified setup
 
-On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` three times in separate chats and successfully clicked the Claude reply box once. The screenshot and click checks completed without a Defender alert. `Type` and `Scroll` are configured but were not part of this verification. This result does not guarantee that every Windows-MCP version or every security product will behave the same way.
+On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` three times in separate chats and successfully clicked the Claude reply box once. The screenshot and click checks completed without a Defender alert. `Type` and `Scroll` are configured but were not part of this verification. After applying the optional orange patch to the installed Windows-MCP 0.9.1 package and restarting Claude, another screenshot call succeeded and showed the orange screen-edge indicator. The cursor glow still appeared blue in that capture, so the cursor tint is not confirmed. This result does not guarantee that every Windows-MCP version or security product will behave the same way.
 
-**Orange indicator note:** Windows-MCP's default indicator is blue while AI control is active and amber while control is pending. The orange overlay patch below changes the active indicator to orange. The setup verified above used Windows-MCP 4.2.11 without that patch.
+**Orange indicator note:** Windows-MCP's default indicator is blue while AI control is active and amber while control is pending. The orange overlay patch below changes the active indicator to orange. The installed Windows-MCP 0.9.1 package was patched and checked after a Claude restart.
 
 ![Illustrative mockup of the orange control indicator](images/orange-control-mockup.svg)
 

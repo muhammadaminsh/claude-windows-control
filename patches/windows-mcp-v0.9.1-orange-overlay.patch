@@ -38,7 +38,7 @@ index be9e903..de84b49 100644
  _SW_HIDE = 0
  _WDA_EXCLUDEFROMCAPTURE = 0x00000011
 -_BLUE = (45, 145, 255)
-+_BLUE = (255, 132, 0)
++_ORANGE = (255, 132, 0)
  _AMBER = (255, 170, 55)
  
  _user32 = ctypes.windll.user32
