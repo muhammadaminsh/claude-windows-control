@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "skydive-for-claude": {
-      "command": "C:\\Program Files\\nodejs\\node.exe",
-      "args": ["C:\\PATH\\TO\\SkyDive for Claude\\pc-bridge.mjs"]
+    "windows-mcp": {
+      "command": "C:\\Users\\YOUR_NAME\\.local\\bin\\windows-mcp.exe",
+      "args": ["serve", "--tools", "Screenshot,Click,Type,Scroll"]
     }
   }
 }

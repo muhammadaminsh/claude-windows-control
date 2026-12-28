@@ -4,7 +4,33 @@ Let Claude see and control your Windows PC with screenshots, clicks, scrolling, 
 
 ## Use Windows-MCP
 
-[Windows-MCP](https://github.com/CursorTouch/Windows-MCP) is a local MCP server for Claude Desktop. Follow its [official installation instructions](https://github.com/CursorTouch/Windows-MCP#-installation), then configure Claude with the tools you want to allow. For example, `Screenshot,Click,Type,Scroll` gives Claude screen and basic input control. Review Windows-MCP's [security notes](https://github.com/CursorTouch/Windows-MCP/blob/main/SECURITY.md): these tools can interact with anything visible on your PC.
+[Windows-MCP](https://github.com/CursorTouch/Windows-MCP) is a separate local MCP server for Claude Desktop. Install it using the project's [official instructions](https://github.com/CursorTouch/Windows-MCP#-installation). The setup below was verified with Claude Desktop for Windows and Windows-MCP 4.2.11.
+
+### Configure Claude Desktop
+
+1. Find the Claude Desktop `claude_desktop_config.json` file. For the Microsoft Store app, it is under `%LOCALAPPDATA%\Packages\AnthropicPBC.Claude_*\LocalCache\Roaming\Claude\`.
+2. Merge this server entry into the file's existing `mcpServers` object. Keep any other servers you still use. Replace the command path with the path where Windows-MCP was installed.
+
+```json
+{
+  "windows-mcp": {
+    "command": "C:\\Users\\YOUR_NAME\\.local\\bin\\windows-mcp.exe",
+    "args": ["serve", "--tools", "Screenshot,Click,Type,Scroll"]
+  }
+}
+```
+
+The example enables screenshot, click, typing, and scrolling. Windows-MCP also exposes `ControlStatus` so Claude can return control after an action. Review the Windows-MCP [security notes](https://github.com/CursorTouch/Windows-MCP/blob/main/SECURITY.md): these tools can interact with anything visible on your PC.
+
+3. Fully exit Claude Desktop using **File → Exit**, then launch it again. Closing the window can leave the app in the system tray, so a window close may not reload the config.
+4. In a fresh Claude chat, ask it to use the Windows-MCP `Screenshot` tool. Confirm Claude reports a `Windows mcp: Screenshot` tool call and returns an image. For input, test a harmless click on a known target before trying a real task.
+5. When the task is done, ask Claude to call Windows-MCP `ControlStatus` with `release=true` so control is handed back.
+
+This repository's `claude_desktop_config.json` is a sample. Do not replace an existing config wholesale; merge the `windows-mcp` entry and preserve the rest of your settings.
+
+### Verified setup
+
+On one Windows PC, Claude Desktop successfully called Windows-MCP `Screenshot` three times in separate chats and successfully clicked the Claude reply box once. The screenshot and click checks completed without a Defender alert. `Type` and `Scroll` are configured but were not part of this verification. This result does not guarantee that every Windows-MCP version or every security product will behave the same way.
 
 ![Illustrative mockup of the orange control indicator](images/orange-control-mockup.svg)
 
@@ -27,4 +53,13 @@ Then follow Windows-MCP's installation instructions to install/run that patched 
 
 This is an independent community project and is not made by or officially connected to Anthropic, Claude, or Windows-MCP.
 
-The original SkyDive PowerShell helper can be blocked by antivirus because it captures the screen and sends mouse and keyboard input. Windows Security may report `HackTool:PowerShell/EmpireGetScreenshot.C`. Keep Windows Security enabled and do not add a broad folder exclusion. You can submit the file to Microsoft for review at [Microsoft Security Intelligence](https://www.microsoft.com/wdsi/filesubmission). Windows-MCP is a separate server; using it does not remove or bypass a SkyDive block.
+The optional SkyDive PowerShell helper in this repository captures the screen and sends mouse and keyboard input. Security software may block it; on one PC, Microsoft Defender reported `HackTool:PowerShell/EmpireGetScreenshot.C` for `pc-control.ps1`. The detection name may vary by file version and security definitions.
+
+If Defender flags a file:
+
+1. Stop using the flagged file and note the exact detection name and file path from Windows Security's Protection history.
+2. Keep Defender enabled. Do not turn off real-time protection, add an exclusion, or use an alternate script to override the detection.
+3. If you believe the detection is incorrect, submit only that file through [Microsoft Security Intelligence](https://www.microsoft.com/wdsi/filesubmission). Choose the Microsoft Defender product that detected it and **Incorrectly detected as malware/malicious**. Include the detection name, where the file came from, and what it does.
+4. Wait for Microsoft's determination. If Microsoft confirms it is clean, follow Microsoft's normal Defender guidance for restoring that specific file and update security definitions. If it is not cleared, leave it quarantined.
+
+Windows-MCP is a separate server and was used for the verified setup above; it does not disable Defender or clear a SkyDive detection. Microsoft says its portal accepts false-positive submissions for analyst review and asks submitters to provide specific files and background details. See the [submission portal](https://www.microsoft.com/wdsi/filesubmission) and [Microsoft's false-positive guidance](https://support.microsoft.com/en-us/defender/troubleshoot-problems-with-detecting-and-removing-malware).
